@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skydiver Forces and Energy Lab</title>
+<meta name="claude:search" content="A Grade 8 science virtual lab where students jump with a skydiver from a helicopter, watch gravity and air resistance arrows, the net force, speed and the energy flow from GPE to kinetic energy, record readings, open the parachute, and use their data to answer worksheet questions about balanced and unbalanced forces, terminal (constant) speed and air resistance.">
+<style>
+:root{
+  --bg:#edf4fb; --card:#ffffff; --ink:#17304a; --muted:#5a6b7d; --line:#cfdbe8;
+  --navy:#102c4b; --a:#1f6fd1; --ok:#1f8a4c; --bad:#c0392b; --warn:#c98a00;
+  --grav:#d8342a; --air:#1f6fd1; --net:#7b3fbf; --ke:#1f6fd1; --heat:#e07b1a; --gpe:#1f8a4c;
+  --tab:#dbe7f3; --grid:#e3ebf3; --f:#e0a100;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1720; --card:#18232f; --ink:#e3ecf5; --muted:#9db0c3; --line:#2c3c4d;
+  --navy:#0a1a2c; --a:#5aa2f5; --ok:#4cc483; --bad:#f07264; --warn:#f5c33b;
+  --grav:#f06a5f; --air:#5aa2f5; --net:#b98af0; --ke:#5aa2f5; --heat:#f5a04f; --gpe:#4cc483;
+  --tab:#22303e; --grid:#243241; --f:#f5c33b; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Arial,Helvetica,sans-serif}
+header{background:var(--navy);color:#fff;padding:6px max(16px,2vw);display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(19px,2vw,25px)}
+header small{opacity:.8;font-size:15px}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.wrap{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(280px,.8fr);gap:12px;padding:12px max(12px,1.2vw);align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.stage{padding:10px;display:grid;gap:10px;justify-items:center;grid-template-columns:min-content}
+.goalrow{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.goalrow .goal{flex:1 1 260px}
+.scene-wrap{border-radius:12px;overflow:hidden;background:#cfe8fb;line-height:0}
+#scene{height:calc(100vh - 225px);min-height:420px;max-height:820px;width:auto;max-width:40vw}
+.panel{padding:10px 12px;display:flex;flex-direction:column;gap:8px;height:calc(100vh - 98px);min-height:560px}
+.goal{margin:0;font-size:14px;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readings{flex:1.1 1 0;min-height:130px;display:flex;flex-direction:column}
+.readings .tscroll{flex:1 1 0;overflow:auto}
+.clr{align-self:flex-end;font-size:13px;padding:4px 12px;margin-top:4px}
+.graphbox{flex:1 1 0;min-height:150px;display:flex;flex-direction:column}
+#graph{flex:1 1 0;min-height:0;height:100%;width:100%}
+.box{border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.box h3{margin:0 0 3px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.meters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.m{background:#1b2430;color:#fff;border-radius:12px;padding:6px 8px;text-align:center}
+.m .lbl{font-size:12px;letter-spacing:.1em;opacity:.75}
+.m .v{background:#b9d8a6;color:#14240e;border-radius:8px;font:700 24px/1.15 "Courier New",monospace;padding:2px;margin-top:3px;font-variant-numeric:tabular-nums}
+.m .v small{font-size:14px}
+.frow{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:14px;margin:4px 0;font-variant-numeric:tabular-nums}
+.frow .bar{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.frow .bar i{display:block;height:100%;border-radius:6px}
+.frow b{min-width:64px;text-align:right}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.en{font-size:14px}
+.en .row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;margin:2px 0}
+.stack{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--grid);margin:4px 0 2px}
+.stack i{display:block;height:100%}
+.small{font-size:13px;color:var(--muted);margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+button{font:700 16px Arial,Helvetica,sans-serif;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--a);border-color:var(--a);color:#fff}
+button.go{background:var(--ok);border-color:var(--ok);color:#fff}
+button.chute{background:#e2483d;border-color:#e2483d;color:#fff}
+button.on{background:var(--tab);border-color:var(--a)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg span{padding:8px 10px;color:var(--muted);font-size:15px}
+.seg button{border:0;border-radius:0;padding:8px 12px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:3px 4px;text-align:center}
+th{background:var(--tab);font-size:12px;position:sticky;top:0}
+td.empty{color:var(--muted)}
+tr.new td{animation:flash 1s}
+@keyframes flash{from{background:color-mix(in srgb,var(--f) 45%,transparent)}to{background:transparent}}
+aside{padding:12px 14px;display:flex;flex-direction:column;gap:10px;height:calc(100vh - 98px);min-height:560px;overflow:auto}
+aside h2{margin:0;font-size:clamp(19px,1.8vw,23px)}
+.hint{margin:0;color:var(--muted);font-size:16px}
+.step{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.step .task{margin:0;font-size:16px;background:var(--tab);border-radius:8px;padding:6px 8px}
+.step .task b.st{float:right;font-size:14px}
+.step .task b.st.done{color:var(--ok)}
+.q{display:grid;gap:6px}
+.q.locked{opacity:.45;pointer-events:none}
+.q p.s{margin:0;line-height:2.1}
+.q .qid{display:inline-block;background:var(--navy);color:#fff;border-radius:8px;padding:0 8px;margin-right:6px;line-height:1.5}
+.blank{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle;border-bottom:2px dotted var(--muted);padding:0 2px 2px;margin:0 2px}
+.blank button{font-size:15px;padding:3px 10px;font-weight:400;border-radius:8px}
+.blank button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.blank button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{margin:0;font-size:15px}
+.fb.good{color:var(--ok)} .fb.bad{color:var(--bad)}
+.score{margin:0;font-weight:700;text-align:center}
+@media (max-width:1100px){.wrap{grid-template-columns:auto minmax(0,1fr)}aside{grid-column:1/-1;height:auto}}
+@media (max-height:820px) and (min-width:761px){header small{display:none}.m .v{font-size:20px}.panel,aside{height:calc(100vh - 78px)}#scene{height:calc(100vh - 190px)}}
+@media (max-width:760px){body{font-size:16px}.graphbox{min-height:0}#graph{height:auto}.wrap{grid-template-columns:minmax(0,1fr)}#scene{height:auto;width:100%;max-width:none;min-height:0}.panel{height:auto}.readings .tscroll{max-height:260px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Skydiver Forces and Energy Lab</h1>
+    <small>Grade 8 Science · Gravity, air resistance (fluid friction), net force, speed and energy of a falling skydiver</small>
+  </div>
+  <button id="fs" type="button" title="Full screen (F)">⛶ Full screen</button>
+</header>
+
+<div class="wrap">
+  <section class="card stage" aria-label="Simulation">
+    <div class="scene-wrap"><svg id="scene" viewBox="0 0 560 700" role="img" aria-label="Skydiver falling with force arrows"></svg></div>
+    <div class="controls">
+      <button id="jump" class="go" type="button">▼ Jump</button>
+      <button id="pause" type="button" disabled>❚❚ Pause</button>
+      <button id="chute" class="chute" type="button" disabled>☂ Parachute</button>
+      <button id="rec" class="primary" type="button" disabled>✚ Record</button>
+      <button id="reset" type="button">↺ New jump</button>
+      
+    </div>
+  </section>
+
+  <section class="card panel" aria-label="Measurements">
+    <div class="goalrow"><p class="goal">A skydiver (<b>70 kg</b>) jumps from a helicopter at <b>1500 m</b>. Press <b>Pause</b> and <b>Record</b> at different moments, then open the parachute.</p><div class="seg" role="group" aria-label="Time speed"><span>Time speed</span><button type="button" data-k="0.5">×½</button><button type="button" data-k="1" class="on">×1</button><button type="button" data-k="3">×3</button><button type="button" data-k="10">×10</button></div></div>
+    <div class="meters" aria-live="off">
+          <div class="m"><div class="lbl">TIME</div><div class="v"><span id="mT">0.0</span><small> s</small></div></div>
+          <div class="m"><div class="lbl">HEIGHT</div><div class="v"><span id="mH">1500</span><small> m</small></div></div>
+          <div class="m"><div class="lbl">SPEED</div><div class="v"><span id="mV">0.0</span><small> m/s</small></div></div>
+        </div>
+    <div class="two">
+      <div class="box"><h3>Forces</h3>
+          <div class="frow"><span><i class="dot" style="background:var(--grav)"></i>Gravity ↓</span><span class="bar"><i id="bG" style="background:var(--grav)"></i></span><b id="fG"></b></div>
+          <div class="frow"><span><i class="dot" style="background:var(--air)"></i>Air resistance ↑</span><span class="bar"><i id="bA" style="background:var(--air)"></i></span><b id="fA"></b></div>
+          <div class="frow"><span><i class="dot" style="background:var(--net)"></i>Net force</span><span class="bar"><i id="bN" style="background:var(--net)"></i></span><b id="fN"></b></div>
+        </div>
+      <div class="box en"><h3>Energy</h3>
+          <div class="row"><span><i class="dot" style="background:var(--gpe)"></i>GPE (stored)</span><b id="eG"></b></div>
+          <div class="row"><span><i class="dot" style="background:var(--ke)"></i>KE (movement)</span><b id="eK"></b></div>
+          <div class="row"><span><i class="dot" style="background:var(--heat)"></i>Heat &amp; sound</span><b id="eH"></b></div>
+          <p class="small" style="margin-top:6px">Where the <b>GPE lost so far</b> went:</p>
+          <div class="stack" id="stack"><i id="sK" style="background:var(--ke)"></i><i id="sH" style="background:var(--heat)"></i></div>
+          <p class="small" id="stackTxt">Jump to see the energy flow.</p>
+        </div>
+    </div>
+    <div class="box readings"><h3>Readings</h3>
+      <div class="tscroll"><table><thead><tr><th>#</th><th>Time<br>(s)</th><th>Height<br>(m)</th><th>Speed<br>(m/s)</th><th>Gravity<br>(N)</th><th>Air res.<br>(N)</th><th>Net force<br>(N)</th><th>GPE<br>(kJ)</th><th>KE<br>(kJ)</th><th>Para&shy;chute</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <button id="clr" type="button" class="clr">Clear table</button>
+    </div>
+    <div class="box graphbox"><h3>Speed against time</h3><svg id="graph" viewBox="0 0 520 330" role="img" aria-label="Graph of speed against time"></svg></div>
+  </section>
+
+  <aside class="card" aria-label="Investigation questions">
+    <h2>Investigation</h2>
+    <p class="hint">Do each task in the simulation. Its questions open when the task is done.</p>
+    <div id="steps"></div>
+    <p class="score" id="score"></p>
+  </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.append(e);return e}
+function txt(tag,attrs,s,parent){const e=mk(tag,attrs,parent);e.textContent=s;return e}
+
+/* ---------- physics: weight down, air resistance k·v² up ---------- */
+const M=70, G=10, W=M*G, H0=1500, E0=M*G*H0;   // 700 N, 1050 kJ
+const K_BODY=W/40**2;                            // free-fall top speed 40 m/s
+const K_CHUTE=W/6**2;                            // parachute top speed 6 m/s
+const OPEN_TIME=3, AUTO_OPEN=400;
+let s, raf=0, paused=false, tk=1, trace=[];
+function fresh(){return {t:0,h:H0,v:0,jumped:false,landed:false,open:null,auto:false}}
+s=fresh();
+function kNow(){ if(s.open===null)return K_BODY; const f=Math.min(1,(s.t-s.open)/OPEN_TIME); return K_BODY+(K_CHUTE-K_BODY)*f*f }
+const air=()=>kNow()*s.v*s.v;
+const net=()=>W-air();                          // + means downward
+const KE=()=>.5*M*s.v*s.v, GPE=()=>M*G*Math.max(0,s.h);
+function step(dt){
+  const n=Math.ceil(dt/0.005), h=dt/n;
+  for(let i=0;i<n&&!s.landed;i++){
+    s.v=Math.max(0,s.v+(net()/M)*h); s.h-=s.v*h; s.t+=h;
+    if(s.open===null&&s.h<=AUTO_OPEN){s.open=s.t;s.auto=true}
+    if(s.h<=0){s.h=0;s.landed=true}
+    if(!trace.length||s.t-trace[trace.length-1].t>=0.2)trace.push({t:s.t,v:s.v});
+  }
+}
+
+/* ---------- scene ---------- */
+const PX=3, DY=330, XC=250;
+const clouds=[];(function(){let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let a=60;a<3500;a+=70+rnd()*90)clouds.push({a,x:40+rnd()*460,sc:.6+rnd()*.9})})();
+function cloud(svg,x,y,sc,op){const g=mk('g',{transform:`translate(${x} ${y}) scale(${sc})`,opacity:op},svg);[[0,0,34],[30,-12,28],[58,2,30],[28,10,30]].forEach(c=>mk('circle',{cx:c[0],cy:c[1],r:c[2],fill:'#fff'},g))}
+function heli(svg,y){
+  const g=mk('g',{transform:`translate(${XC-40} ${y})`},svg);
+  mk('rect',{x:-150,y:-58,width:300,height:5,fill:'#333',rx:2},g);
+  mk('rect',{x:-4,y:-56,width:8,height:12,fill:'#333'},g);
+  mk('path',{d:'M-70 -44 h120 q40 0 40 34 v6 h-160 Z',fill:'#2f6f4f',stroke:'#1d4733','stroke-width':2},g);
+  mk('path',{d:'M-70 -36 h-90 v10 h90 Z',fill:'#2f6f4f'},g);
+  mk('rect',{x:-168,y:-52,width:10,height:26,fill:'#2f6f4f',rx:2},g);
+  mk('path',{d:'M50 -40 q28 2 34 28 h-34 Z',fill:'#9fd0f5',stroke:'#1d4733'},g);
+  mk('rect',{x:-30,y:-38,width:40,height:32,fill:'#1d3a2b'},g);
+  mk('line',{x1:-60,y1:8,x2:70,y2:8,stroke:'#333','stroke-width':4},g);
+  [-40,40].forEach(x=>mk('line',{x1:x,y1:-4,x2:x,y2:8,stroke:'#333','stroke-width':3},g));
+}
+function diver(svg,x,y,openF,landed){
+  const suit='#f2c230', dark='#2b3440';
+  if(openF>0){                               // canopy + lines, upright body
+    const w=40+190*openF, top=y-150-40*openF, cy=top+24+20*openF;
+    [-1,-.6,-.2,.2,.6,1].forEach(f=>mk('line',{x1:x+f*w/2,y1:cy,x2:x+f*10,y2:y-22,stroke:'#556','stroke-width':1.3},svg));
+    mk('path',{d:`M${x-w/2} ${cy} Q${x-w/2} ${top} ${x} ${top} Q${x+w/2} ${top} ${x+w/2} ${cy} Q${x+w/4} ${cy-10} ${x} ${cy} Q${x-w/4} ${cy-10} ${x-w/2} ${cy} Z`,fill:'#e2483d',stroke:'#9b2a22','stroke-width':2},svg);
+    mk('path',{d:`M${x-w/4} ${cy-6} Q${x-w/4} ${top+6} ${x} ${top+2} Q${x+w/4} ${top+6} ${x+w/4} ${cy-6}`,fill:'none',stroke:'#2bb3c0','stroke-width':6,opacity:.8},svg);
+  }
+  const g=mk('g',{},svg);
+  if(openF>0||landed){
+    mk('rect',{x:x-11,y:y-20,width:22,height:36,rx:8,fill:suit,stroke:dark},g);
+    mk('path',{d:`M${x-8} ${y+14} l-5 30 M${x+8} ${y+14} l5 30`,stroke:dark,'stroke-width':8,'stroke-linecap':'round'},g);
+    mk('path',{d:`M${x-11} ${y-14} l-12 -18 M${x+11} ${y-14} l12 -18`,stroke:suit,'stroke-width':7,'stroke-linecap':'round'},g);
+    mk('circle',{cx:x,cy:y-30,r:11,fill:'#e2483d',stroke:dark},g);
+    mk('rect',{x:x-8,y:y-32,width:16,height:6,rx:3,fill:'#222'},g);
+  }else{                                     // spread-eagle (belly to earth)
+    mk('path',{d:`M${x-14} ${y-10} q-26 -10 -40 -32 M${x+14} ${y-10} q26 -10 40 -32`,stroke:suit,'stroke-width':9,fill:'none','stroke-linecap':'round'},g);
+    mk('path',{d:`M${x-10} ${y+16} q-18 12 -30 34 M${x+10} ${y+16} q18 12 30 34`,stroke:dark,'stroke-width':10,fill:'none','stroke-linecap':'round'},g);
+    mk('ellipse',{cx:x,cy:y,rx:16,ry:22,fill:suit,stroke:dark},g);
+    mk('circle',{cx:x,cy:y-30,r:13,fill:'#e2483d',stroke:dark},g);
+    mk('rect',{x:x-10,y:y-33,width:20,height:7,rx:3,fill:'#222'},g);
+  }
+}
+function arrow(svg,x,y1,y2,col,w){
+  if(Math.abs(y2-y1)<4)return;
+  const d=Math.sign(y2-y1);
+  mk('line',{x1:x,y1:y1,x2:x,y2:y2-d*14,stroke:col,'stroke-width':w,'stroke-linecap':'round'},svg);
+  mk('path',{d:`M${x-11} ${y2-d*16} L${x} ${y2} L${x+11} ${y2-d*16} Z`,fill:col},svg);
+}
+const AS=110/W, AMAX=200;                         // 700 N -> 110 px
+function drawScene(){
+  const svg=$('scene');svg.replaceChildren();
+  const hi=Math.min(1,s.h/H0);
+  const defs=mk('defs',{},svg),gr=mk('linearGradient',{id:'sky',x1:0,y1:0,x2:0,y2:1},defs);
+  mk('stop',{offset:0,'stop-color':`rgb(${110-40*hi},${170-30*hi},${230-10*hi})`},gr);mk('stop',{offset:1,'stop-color':'#e6f4ff'},gr);
+  mk('rect',{x:0,y:0,width:560,height:700,fill:'url(#sky)'},svg);
+  clouds.forEach(c=>{const y=DY+(s.h-c.a)*PX;if(y>-60&&y<760)cloud(svg,c.x,y,c.sc,.85)});
+  // ground
+  const gy=DY+50+s.h*PX;
+  if(gy<740){mk('rect',{x:0,y:gy,width:560,height:740,fill:'#7fb15b'},svg);mk('rect',{x:0,y:gy,width:560,height:6,fill:'#5d8f3e'},svg);
+    for(let i=0;i<5;i++)mk('path',{d:`M${60+i*130} ${gy} l20 -40 l20 40 Z`,fill:'#3e7d3a'},svg)}
+  // helicopter
+  const hY=DY-40-(H0-s.h)*PX;
+  if(hY>-80)heli(svg,hY);
+  // speed lines
+  if(s.jumped&&!s.landed){const op=Math.min(.8,s.v/40);for(let i=0;i<7;i++){const x=XC-70+i*23,l=20+60*op,yy=DY-60-((s.t*300+i*47)%90);mk('line',{x1:x,y1:yy,x2:x,y2:yy-l,stroke:'#fff','stroke-width':2,opacity:op},svg)}}
+  const openF=s.open===null?0:Math.min(1,(s.t-s.open)/OPEN_TIME);
+  const by=s.landed?gy-44:DY;
+  diver(svg,XC,by,s.landed?0:openF,s.landed);
+  // force arrows (only after the jump)
+  if(s.jumped&&!s.landed){
+    const g=css('--grav'),a=css('--air'),n=css('--net');
+    const lg=W*AS, la=Math.min(AMAX,air()*AS);
+    arrow(svg,XC-6,by+4,by+4+lg,g,9);
+    txt('text',{x:XC-24,y:by+lg-10,'text-anchor':'end',fill:g,'font-size':17,'font-weight':700},`Gravity ${W} N`,svg);
+    if(la>3){arrow(svg,XC+6,by-4,by-4-la,a,9);
+      txt('text',{x:XC-30,y:by-40,'text-anchor':'end',fill:a,'font-size':17,'font-weight':700},`Air resistance ${Math.round(air())} N`,svg)}
+    // net force arrow, off to the side
+    const N=net(), ln=Math.min(AMAX,Math.abs(N)*AS), nx=450, big=Math.round(Math.abs(N))>=1&&ln>3;
+    txt('text',{x:nx+18,y:DY-2,fill:n,'font-size':16,'font-weight':700},'Net force',svg);
+    txt('text',{x:nx+18,y:DY+18,fill:n,'font-size':16},big?`${Math.round(Math.abs(N))} N ${N>0?'↓':'↑'}`:'0 N',svg);
+    if(big)arrow(svg,nx,DY,DY+Math.sign(N)*ln,n,9);else mk('circle',{cx:nx,cy:DY,r:7,fill:n},svg);
+  }
+  if(s.auto&&s.t-s.open<4&&!s.landed)txt('text',{x:280,y:680,'text-anchor':'middle',fill:'#17304a','font-size':17,'font-weight':700},'Parachute opened automatically at 400 m',svg);
+  if(s.landed){txt('text',{x:280,y:50,'text-anchor':'middle',fill:'#17304a','font-size':22,'font-weight':700},'Landed safely!',svg);txt('text',{x:280,y:78,'text-anchor':'middle',fill:'#17304a','font-size':17},'Press “New jump” to jump again.',svg)}
+}
+
+/* ---------- side panel ---------- */
+function drawPanel(){
+  $('mT').textContent=s.t.toFixed(1);$('mH').textContent=Math.round(s.h);$('mV').textContent=s.v.toFixed(1);
+  const A=s.jumped?air():0, N=s.jumped?net():0, sc=3*W;
+  $('fG').textContent=s.jumped?`${W} N`:'—';$('bG').style.width=s.jumped?(W/sc*100)+'%':'0';
+  $('fA').textContent=s.jumped?`${Math.round(A)} N`:'—';$('bA').style.width=Math.min(100,A/sc*100)+'%';
+  $('fN').textContent=s.jumped?(Math.round(Math.abs(N))<1?'0 N':`${Math.round(Math.abs(N))} N ${N>0?'↓':'↑'}`):'—';$('bN').style.width=Math.min(100,Math.abs(N)/sc*100)+'%';
+  const gpe=GPE(),ke=KE(),heat=Math.max(0,E0-gpe-ke),lost=E0-gpe;
+  $('eG').textContent=(gpe/1000).toFixed(1)+' kJ';$('eK').textContent=(ke/1000).toFixed(1)+' kJ';$('eH').textContent=(heat/1000).toFixed(1)+' kJ';
+  if(lost>1){$('sK').style.width=(ke/lost*100)+'%';$('sH').style.width=(heat/lost*100)+'%';
+    $('stackTxt').textContent=`GPE lost ${(lost/1000).toFixed(1)} kJ → KE ${Math.round(ke/lost*100)}% · heat & sound ${Math.round(heat/lost*100)}%`}
+  else{$('sK').style.width='0';$('sH').style.width='0';$('stackTxt').textContent='Jump to see the energy flow.'}
+}
+
+/* ---------- graph ---------- */
+function drawGraph(){
+  const svg=$('graph');svg.replaceChildren();
+  const GW=svg.clientWidth||520,GH=svg.clientHeight||330;svg.setAttribute('viewBox',`0 0 ${GW} ${GH}`);
+  const L=50,R=GW-12,T=12,B=GH-42,xMax=Math.max(30,Math.ceil((s.t+1)/30)*30),yMax=50;
+  const sx=v=>L+(R-L)*v/xMax, sy=v=>B-(B-T)*v/yMax;
+  const ink=css('--ink'),grid=css('--grid'),mut=css('--muted'),col=css('--a'),net=css('--net');
+  for(let v=0;v<=yMax;v+=10){mk('line',{x1:L,y1:sy(v),x2:R,y2:sy(v),stroke:grid},svg);txt('text',{x:L-8,y:sy(v)+5,'text-anchor':'end',fill:mut,'font-size':13},v,svg)}
+  const xs=xMax<=60?10:xMax<=120?20:30;
+  for(let v=0;v<=xMax;v+=xs)txt('text',{x:sx(v),y:B+16,'text-anchor':'middle',fill:mut,'font-size':13},v,svg);
+  mk('line',{x1:L,y1:B,x2:R,y2:B,stroke:ink,'stroke-width':2},svg);mk('line',{x1:L,y1:T,x2:L,y2:B,stroke:ink,'stroke-width':2},svg);
+  txt('text',{x:(L+R)/2,y:B+34,'text-anchor':'middle',fill:ink,'font-size':14},'Time (s)',svg);
+  txt('text',{x:14,y:(T+B)/2,'text-anchor':'middle',fill:ink,'font-size':14,transform:`rotate(-90 14 ${(T+B)/2})`},'Speed (m/s)',svg);
+  if(trace.length>1)mk('polyline',{points:trace.map(p=>`${sx(p.t)},${sy(p.v)}`).join(' '),fill:'none',stroke:col,'stroke-width':3},svg);
+  if(s.open!==null){const x=sx(s.open);mk('line',{x1:x,y1:T,x2:x,y2:B,stroke:'#e2483d','stroke-dasharray':'5 5'},svg);txt('text',{x:x+4,y:T+14,fill:'#e2483d','font-size':14},'parachute',svg)}
+  readings.filter(r=>r.jump===jumpNo).forEach(r=>{mk('circle',{cx:sx(r.t),cy:sy(r.v),r:6,fill:net},svg);txt('text',{x:sx(r.t),y:sy(r.v)-10,'text-anchor':'middle',fill:net,'font-size':13,'font-weight':700},r.n,svg)});
+  if(!s.jumped)txt('text',{x:(L+R)/2,y:(T+B)/2,'text-anchor':'middle',fill:mut,'font-size':17},'Press “Jump” to start',svg);
+}
+
+/* ---------- readings ---------- */
+const readings=[];let jumpNo=1;
+function record(){
+  if(!s.jumped||s.landed)return;
+  const r={n:readings.length+1,jump:jumpNo,t:s.t,h:s.h,v:s.v,g:W,a:air(),N:net(),gpe:GPE(),ke:KE(),open:s.open!==null};
+  readings.push(r);drawTable(true);drawGraph();checkSteps(r);
+}
+function drawTable(flash){
+  const tb=$('tb');tb.replaceChildren();
+  if(!readings.length){tb.innerHTML='<tr><td colspan="10" class="empty">No readings yet. Jump, then press “Record” (or R) at different moments.</td></tr>';return}
+  readings.forEach((r,i)=>{const tr=document.createElement('tr');if(flash&&i===readings.length-1)tr.className='new';
+    const n=Math.round(Math.abs(r.N));
+    tr.innerHTML=`<td>${r.n}</td><td>${r.t.toFixed(1)}</td><td>${Math.round(r.h)}</td><td>${r.v.toFixed(1)}</td><td>${r.g}</td><td>${Math.round(r.a)}</td><td>${n<1?'0':n+(r.N>0?' ↓':' ↑')}</td><td>${(r.gpe/1000).toFixed(0)}</td><td>${(r.ke/1000).toFixed(1)}</td><td>${r.open?'open':'closed'}</td>`;
+    tb.append(tr)});
+  tb.parentElement.parentElement.scrollTop=1e6;
+}
+
+/* ---------- investigation steps (questions from the worksheet) ---------- */
+const STEPS=[
+  {task:'Press <b>Jump</b> and watch the arrows on the skydiver for a few seconds.',
+   done:()=>s.jumped&&s.t>=2,
+   qs:[
+    {id:'i',parts:['The net force that acts on the body of the skydiver is a combination of forces of ',['gravity','magnetism','elastic force'],0,' and ',['electric force','air resistance (fluid friction)','normal force'],1,'.'],
+     good:'Correct! Two forces act on him: gravity (red arrow) and air resistance (blue arrow).',bad:'Look at the two arrows on the skydiver. What are they called?'},
+    {id:'ii',parts:['The force that pulls him down toward the ground is ',['gravity','friction'],0,'.'],
+     good:'Correct! Gravity (his weight, 700 N) always pulls him down.',bad:'Which arrow points down?'},
+    {id:'iii',parts:['The force that acts on him in the opposite direction as he falls through the air is ',['gravity','fluid friction'],1,'.'],
+     good:'Correct! Air resistance is a fluid friction. It acts upward, opposite to his motion.',bad:'Which arrow points up, opposite to the way he moves?'}]},
+  {task:'In the <b>first 10 seconds</b>, record a reading. Compare gravity and air resistance in your table.',
+   done:()=>readings.some(r=>!r.open&&r.N>=50),
+   qs:[
+    {id:'iv',parts:['These forces are unbalanced because the force of gravity is ',['stronger','weaker'],0,' than the air resistance.'],
+     good:'Correct! Gravity is bigger than air resistance, so the net force is downward and the forces are unbalanced.',bad:'Look at your reading: which number is bigger, gravity or air resistance?'}]},
+  {task:'Watch the <b>Energy</b> box. Record <b>2 readings</b> a few seconds apart while he is speeding up (parachute closed).',
+   done:()=>{const f=readings.filter(r=>!r.open&&r.N>=50);return f.some(a=>f.some(b=>b.t>a.t+1&&b.v>a.v+2))},
+   qs:[
+    {id:'v',parts:['As he falls, his gravitational potential energy (GPE) transforms into ',['kinetic','chemical','sound'],0,' energy. As a result, his speed ',['decreases','increases'],1,'.'],
+     good:'Correct! GPE goes down while KE goes up, so his speed increases.',bad:'Compare GPE, KE and speed in your two readings.'}]},
+  {task:'Keep falling with the parachute <b>closed</b> until the speed stops changing. Record a reading.',
+   done:()=>readings.some(r=>!r.open&&Math.abs(r.N)<5),
+   qs:[
+    {id:'vi',parts:['When the force of air resistance equals the force of gravity, the forces that act on the skydiver are ',['balanced','unbalanced'],0,' and he falls with ',['low','constant','high'],1,' speed.'],
+     good:'Correct! Air resistance = gravity, so the net force is 0. The forces are balanced and the speed stays constant.',bad:'Look at the net force and the speed in that reading, and at the flat part of the graph.'}]},
+  {task:'Press <b>Parachute</b>. Record a reading just after it opens.',
+   done:()=>readings.some(r=>r.open),
+   qs:[
+    {id:'vii',parts:['When the skydiver opens his parachute, air resistance ',['increases','decreases'],0,'.'],
+     good:'Correct! The big canopy pushes against much more air, so air resistance increases. It becomes bigger than gravity, so he slows down.',bad:'Look at the blue arrow and the air resistance number when the parachute opens.'}]}
+];
+const answers={};          // key "qid:blank" -> chosen index
+const unlocked=STEPS.map(()=>false);
+function checkSteps(){let ch=false;STEPS.forEach((st,i)=>{if(!unlocked[i]&&st.done()){unlocked[i]=true;ch=true}});if(ch)renderSteps()}
+function renderQ(q,locked){
+  const box=document.createElement('div');box.className='q'+(locked?' locked':'');
+  const p=document.createElement('p');p.className='s';p.innerHTML=`<span class="qid">${q.id}</span>`;
+  const fb=document.createElement('p');fb.className='fb';
+  let b=0;const blanks=[];
+  for(let k=0;k<q.parts.length;k++){
+    const part=q.parts[k];
+    if(typeof part==='string'){p.append(part);continue}
+    const ans=q.parts[++k], key=q.id+':'+b++, span=document.createElement('span');span.className='blank';
+    part.forEach((o,j)=>{const bt=document.createElement('button');bt.type='button';bt.textContent=o;bt.onclick=()=>{answers[key]=j;paint();updateScore()};span.append(bt)});
+    blanks.push({key,ans,span});p.append(span);
+  }
+  function paint(){
+    blanks.forEach(bl=>bl.span.querySelectorAll('button').forEach((bt,j)=>{bt.className='';if(answers[bl.key]===j)bt.className=j===bl.ans?'right':'wrong'}));
+    const all=blanks.every(bl=>answers[bl.key]!==undefined), ok=blanks.every(bl=>answers[bl.key]===bl.ans);
+    const any=blanks.some(bl=>answers[bl.key]!==undefined&&answers[bl.key]!==bl.ans);
+    fb.className='fb'+(ok?' good':any?' bad':'');fb.textContent=ok?q.good:any?q.bad:'';
+  }
+  box.append(p,fb);paint();return box;
+}
+function renderSteps(){
+  const wrap=$('steps');wrap.replaceChildren();
+  STEPS.forEach((st,i)=>{
+    const d=document.createElement('div');d.className='step';
+    d.innerHTML=`<p class="task"><b class="st${unlocked[i]?' done':''}">${unlocked[i]?'✓ done':'🔒'}</b><b>Task ${i+1}.</b> ${st.task}</p>`;
+    st.qs.forEach(q=>d.append(renderQ(q,!unlocked[i])));
+    wrap.append(d);
+  });updateScore();
+}
+function updateScore(){
+  let tot=0,c=0,any=false;STEPS.forEach(st=>st.qs.forEach(q=>{let b=0;for(let k=0;k<q.parts.length;k++){if(typeof q.parts[k]!=='string'){const key=q.id+':'+b++,ans=q.parts[++k];tot++;if(answers[key]!==undefined)any=true;if(answers[key]===ans)c++}}}));
+  $('score').textContent=any?`Score: ${c} / ${tot}`+(c===tot?' 🎉':''):'';
+}
+
+/* ---------- loop + controls ---------- */
+function render(){drawScene();drawPanel();drawGraph();
+  $('jump').disabled=s.jumped;$('pause').disabled=!s.jumped||s.landed;$('pause').textContent=paused?'▶ Resume':'❚❚ Pause';
+  $('chute').disabled=!s.jumped||s.landed||s.open!==null;$('rec').disabled=!s.jumped||s.landed}
+let prev=0;
+function loop(now){
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  if(!paused&&s.jumped&&!s.landed){step(dt*tk);checkSteps()}
+  render();
+  if(s.jumped&&!s.landed)raf=requestAnimationFrame(loop);
+}
+function jump(){if(s.jumped)return;s.jumped=true;paused=false;prev=performance.now();trace=[{t:0,v:0}];raf=requestAnimationFrame(loop)}
+function togglePause(){if(!s.jumped||s.landed)return;paused=!paused;render()}
+function openChute(){if(s.jumped&&!s.landed&&s.open===null){s.open=s.t;render()}}
+function newJump(){cancelAnimationFrame(raf);if(s.jumped)jumpNo++;s=fresh();trace=[];paused=false;render()}
+$('jump').onclick=jump;$('pause').onclick=togglePause;$('chute').onclick=openChute;$('rec').onclick=record;$('reset').onclick=newJump;
+$('clr').onclick=()=>{readings.length=0;drawTable();drawGraph()};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{tk=+b.dataset.k;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))});
+$('fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();s.jumped?togglePause():jump()}
+  else if(k==='p')openChute();else if(k==='r')record();else if(k==='f')$('fs').click();else if(k==='n')newJump();
+});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+render();drawTable();renderSteps();
+const graphRO=new ResizeObserver(()=>drawGraph());graphRO.observe($('graph'));
+</script>
+</body>
+</html>
